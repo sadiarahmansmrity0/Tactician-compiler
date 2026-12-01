@@ -20,8 +20,9 @@ SEMANTIC_SOURCES = $(SEMANTIC_CORE) src/semantic/semantic_driver.c
 TAC_EXE = $(BUILD_DIR)/tactician-tac.exe
 TAC_TEST_EXE = $(BUILD_DIR)/tac-tests.exe
 TAC_CORE = src/core/tac/tac.c
+DRIVER_EXE = $(BUILD_DIR)/tactician.exe
 
-.PHONY: all lexer parser symbol-table semantic tac test clean
+.PHONY: all lexer parser symbol-table semantic tac driver test clean
 
 all: tac
 
@@ -64,6 +65,11 @@ $(TAC_EXE): $(PARSER_C) $(PARSER_H) $(LEXER_C) $(PARSER_CORE_SOURCES) $(SYMBOL_T
 	$(CC) $(CFLAGS) -Ibuild -Isrc/parser -o $@ $(PARSER_C) $(LEXER_C) $(PARSER_CORE_SOURCES) $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) src/tac/tac_driver.c
 
 tac: $(TAC_EXE)
+
+$(DRIVER_EXE): $(PARSER_C) $(PARSER_H) $(LEXER_C) $(PARSER_CORE_SOURCES) $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) src/main.c src/core/tac/tac.h src/core/semantic/semantic.h src/core/symbol_table/symbol_table.h src/parser/parser.h src/core/ast/ast.h src/lexer/lexer.h src/lexer/token.h src/core/common/source_location.h
+	$(CC) $(CFLAGS) -Ibuild -Isrc/parser -o $@ $(PARSER_C) $(LEXER_C) $(PARSER_CORE_SOURCES) $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) src/main.c
+
+driver: $(DRIVER_EXE)
 
 $(TAC_TEST_EXE): $(PARSER_C) $(PARSER_H) $(LEXER_C) $(PARSER_CORE_SOURCES) $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) tests/tac_unit.c src/core/tac/tac.h src/core/semantic/semantic.h src/core/symbol_table/symbol_table.h src/parser/parser.h src/core/ast/ast.h src/lexer/lexer.h src/lexer/token.h src/core/common/source_location.h
 	$(CC) $(CFLAGS) -Ibuild -Isrc/parser -o $@ $(PARSER_C) $(LEXER_C) $(PARSER_CORE_SOURCES) $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) tests/tac_unit.c
