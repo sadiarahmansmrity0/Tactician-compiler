@@ -44,6 +44,22 @@ typedef enum Mode {
 
 static void print_usage(FILE *output, const char *program)
 {
+#ifdef TACTICIAN_LANG_FRONTEND
+    fprintf(output,
+            "Tactician %s compiler %s\n"
+            "usage: %s [--tokens | --ast | --symtab | --semantic | --tac | --all] [--strict] source-file\n"
+            "\n"
+            "  --tokens    print the token stream\n"
+            "  --ast       print the abstract syntax tree\n"
+            "  --symtab    print the scoped symbol table\n"
+            "  --semantic  run semantic analysis and print the verdict\n"
+            "  --tac       print three-address code (default)\n"
+            "  --all       run every supported phase and print each one\n"
+            "  --strict    require the language's program wrapper\n"
+            "  --help      show this message\n"
+            "  --version   show compiler version\n",
+            parser_language_name(), TACTICIAN_VERSION, program);
+#else
     fprintf(output,
             "Tactician compiler %s\n"
             "usage: %s [--tokens | --ast | --symtab | --semantic | --tac | --all] source-file\n"
@@ -57,6 +73,7 @@ static void print_usage(FILE *output, const char *program)
             "  --help      show this message\n"
             "  --version   show compiler version\n",
             TACTICIAN_VERSION, program);
+#endif
 }
 
 static void print_quoted(const char *text)
@@ -271,14 +288,23 @@ int main(int argc, char **argv)
             print_usage(stdout, argv[0]);
             return 0;
         } else if (strcmp(arg, "--version") == 0) {
+#ifdef TACTICIAN_LANG_FRONTEND
+            printf("Tactician %s compiler %s\n", parser_language_name(), TACTICIAN_VERSION);
+#else
             printf("Tactician compiler %s\n", TACTICIAN_VERSION);
+#endif
             return 0;
         } else if (strcmp(arg, "--run") == 0) {
             fputs("--run is not supported yet: interpreter is not integrated\n", stderr);
             return 2;
         } else if (strcmp(arg, "--strict") == 0) {
+#ifdef TACTICIAN_LANG_FRONTEND
+            parser_set_strict(1);
+            continue;
+#else
             fputs("--strict is not supported yet by this frontend\n", stderr);
             return 2;
+#endif
         } else if (strcmp(arg, "--tokens") == 0) {
             chosen = MODE_TOKENS;
         } else if (strcmp(arg, "--ast") == 0) {
