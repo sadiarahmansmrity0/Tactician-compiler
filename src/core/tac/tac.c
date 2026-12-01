@@ -5,11 +5,29 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* A visible variable: its source name and the name used for it in TAC. */
+typedef struct TacBinding {
+    char *source_name;
+    char *tac_name;
+    int depth;                  /* block nesting depth of its declaration */
+    struct TacBinding *next;    /* innermost first */
+} TacBinding;
+
+/* How many shadowing declarations of a name have been renamed so far. */
+typedef struct TacNameCount {
+    char *name;
+    unsigned int count;
+    struct TacNameCount *next;
+} TacNameCount;
+
 typedef struct TacContext {
     FILE *output;
     unsigned int next_temporary;
     unsigned int next_label;
     TacStatus status;
+    TacBinding *bindings;
+    TacNameCount *shadow_counts;
+    int depth;
 } TacContext;
 
 static int emit(TacContext *context, const char *format, ...)
@@ -57,6 +75,119 @@ static void format_integer(char *buffer, size_t capacity, long long value)
     while (count > 0 && output + 1 < capacity)
         buffer[output++] = reversed[--count];
     buffer[output] = '\0';
+}
+
+/* Floating-point literals keep a decimal point (2.0, not 2) so the TAC still
+   shows float arithmetic: `x / 2.0` must not read as integer division. */
+static void format_float(char *buffer, size_t capacity, double value)
+{
+    size_t length;
+    snprintf(buffer, capacity, "%.15g", value);
+    if (strpbrk(buffer, ".eEnN") == NULL) {
+        length = strlen(buffer);
+        if (length + 2 < capacity) memcpy(buffer + length, ".0", 3);
+    }
+}
+
+/* ---- variable names --------------------------------------------------------
+ * TAC has one flat namespace, but the source language has nested scopes. A
+ * declaration that shadows a variable of an enclosing scope therefore gets its
+ * own TAC name, `name.N` (N counts shadowing declarations of that name). The
+ * dot cannot occur in a source identifier, so these names never collide with
+ * user variables. Declarations that shadow nothing keep their source name.
+ */
+
+static int bind_variable(TacContext *context, const char *name)
+{
+    TacBinding *binding;
+    TacBinding *outer;
+    TacNameCount *count;
+    char buffer[160];
+
+    for (outer = context->bindings; outer != NULL; outer = outer->next) {
+        if (strcmp(outer->source_name, name) == 0) break;
+    }
+
+    binding = (TacBinding *)calloc(1, sizeof(*binding));
+    if (binding == NULL) goto out_of_memory;
+    binding->depth = context->depth;
+    binding->source_name = copy_text(name);
+    if (binding->source_name == NULL) goto out_of_memory;
+
+    if (outer == NULL) {
+        binding->tac_name = copy_text(name);
+    } else {
+        for (count = context->shadow_counts; count != NULL; count = count->next) {
+            if (strcmp(count->name, name) == 0) break;
+        }
+        if (count == NULL) {
+            count = (TacNameCount *)calloc(1, sizeof(*count));
+            if (count == NULL) goto out_of_memory;
+            count->name = copy_text(name);
+            if (count->name == NULL) { free(count); goto out_of_memory; }
+            count->next = context->shadow_counts;
+            context->shadow_counts = count;
+        }
+        ++count->count;
+        snprintf(buffer, sizeof(buffer), "%.140s.%u", name, count->count);
+        binding->tac_name = copy_text(buffer);
+    }
+    if (binding->tac_name == NULL) goto out_of_memory;
+
+    binding->next = context->bindings;
+    context->bindings = binding;
+    return 1;
+
+out_of_memory:
+    if (binding != NULL) {
+        free(binding->source_name);
+        free(binding);
+    }
+    context->status = TAC_STATUS_OUT_OF_MEMORY;
+    return 0;
+}
+
+/* The TAC name of the innermost visible declaration of name. */
+static const char *variable_name(const TacContext *context, const char *name)
+{
+    const TacBinding *binding;
+    for (binding = context->bindings; binding != NULL; binding = binding->next) {
+        if (strcmp(binding->source_name, name) == 0) return binding->tac_name;
+    }
+    /* Only reachable for ASTs that skipped semantic analysis. */
+    return name;
+}
+
+static void free_binding(TacBinding *binding)
+{
+    free(binding->source_name);
+    free(binding->tac_name);
+    free(binding);
+}
+
+static void leave_scope(TacContext *context)
+{
+    while (context->bindings != NULL && context->bindings->depth == context->depth) {
+        TacBinding *binding = context->bindings;
+        context->bindings = binding->next;
+        free_binding(binding);
+    }
+    --context->depth;
+}
+
+static void free_names(TacContext *context)
+{
+    while (context->bindings != NULL) {
+        TacBinding *binding = context->bindings;
+        context->bindings = binding->next;
+        free_binding(binding);
+    }
+    while (context->shadow_counts != NULL) {
+        TacNameCount *count = context->shadow_counts;
+        context->shadow_counts = count->next;
+        free(count->name);
+        free(count);
+    }
 }
 
 static char *new_temporary(TacContext *context)
@@ -143,7 +274,7 @@ static int emit_expression(TacContext *context, const AstExpr *expression,
 
     switch (expression->kind) {
     case AST_EXPR_IDENTIFIER:
-        *result = copy_text(expression->value.identifier);
+        *result = copy_text(variable_name(context, expression->value.identifier));
         if (*result == NULL) context->status = TAC_STATUS_OUT_OF_MEMORY;
         return *result != NULL;
 
@@ -154,7 +285,7 @@ static int emit_expression(TacContext *context, const AstExpr *expression,
         return *result != NULL;
 
     case AST_EXPR_FLOAT:
-        snprintf(buffer, sizeof(buffer), "%.15g", expression->value.floating);
+        format_float(buffer, sizeof(buffer), expression->value.floating);
         *result = copy_text(buffer);
         if (*result == NULL) context->status = TAC_STATUS_OUT_OF_MEMORY;
         return *result != NULL;
@@ -371,15 +502,20 @@ static int emit_statement(TacContext *context, const AstStmt *statement)
     }
     switch (statement->kind) {
     case AST_STMT_DECLARATION:
-        return 1;
+        /* No instruction; the declaration only decides the variable's TAC name. */
+        return bind_variable(context, statement->value.declaration.name);
     case AST_STMT_ASSIGNMENT:
         if (!emit_expression(context, statement->value.assignment.value, &value))
             return 0;
-        success = emit(context, "%s = %s\n", statement->value.assignment.name, value);
+        success = emit(context, "%s = %s\n",
+                       variable_name(context, statement->value.assignment.name), value);
         free(value);
         return success;
     case AST_STMT_BLOCK:
-        return emit_statement_list(context, statement->value.block.statements);
+        ++context->depth;
+        success = emit_statement_list(context, statement->value.block.statements);
+        leave_scope(context);
+        return success;
     case AST_STMT_IF:
     case AST_STMT_IF_ELSE:
         return emit_if(context, statement);
@@ -404,10 +540,14 @@ TacStatus tac_generate(const AstProgram *program, FILE *output)
     context.next_temporary = 1;
     context.next_label = 1;
     context.status = TAC_STATUS_OK;
+    context.bindings = NULL;
+    context.shadow_counts = NULL;
+    context.depth = 0;
     if (ferror(output)) return TAC_STATUS_OUTPUT_ERROR;
     if (!emit_statement_list(&context, program->statements) &&
         context.status == TAC_STATUS_OK)
         context.status = TAC_STATUS_UNSUPPORTED_AST;
+    free_names(&context);
     if (fflush(output) != 0 || ferror(output)) context.status = TAC_STATUS_OUTPUT_ERROR;
     return context.status;
 }

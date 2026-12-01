@@ -3,7 +3,7 @@ t2 = 18 - t1
 a = t2
 t3 = a % 3
 b = t3
-t4 = 2.5 * 3
+t4 = 2.5 * 3.0
 f = t4
 t5 = false
 if a > b goto L1

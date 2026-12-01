@@ -1,6 +1,6 @@
 #include "../src/parser/parser.h"
-#include "../src/semantic/semantic.h"
-#include "../src/tac/tac.h"
+#include "../src/core/semantic/semantic.h"
+#include "../src/core/tac/tac.h"
 
 #include <stdio.h>
 #include <stdlib.h>

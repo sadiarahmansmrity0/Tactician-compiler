@@ -2,7 +2,7 @@
 #define TACTICIAN_TOKEN_H
 
 #include <stddef.h>
-#include "../common/source_location.h"
+#include "../core/common/source_location.h"
 
 typedef enum TokenKind {
     TOKEN_EOF = 0,

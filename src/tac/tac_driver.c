@@ -1,7 +1,7 @@
 #include "tac.h"
 
 #include "../parser/parser.h"
-#include "../semantic/semantic.h"
+#include "../core/semantic/semantic.h"
 
 #include <stdio.h>
 

@@ -1,4 +1,4 @@
-#include "../src/symbol_table/symbol_table.h"
+#include "../src/core/symbol_table/symbol_table.h"
 #include "../src/parser/parser.h"
 
 #include <stdio.h>
