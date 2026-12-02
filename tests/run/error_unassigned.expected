@@ -1,0 +1,2 @@
+3
+Runtime error at line 5: variable 'total' is used before it has been given a value.

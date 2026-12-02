@@ -1,0 +1,16 @@
+depth = 1
+t1 = depth * 2.5
+inner = t1
+print inner
+t2 = false
+if inner != 0.0 goto L1
+goto L3
+L3:
+goto L2
+L1:
+t2 = true
+L2:
+deepest = t2
+print deepest
+t3 = depth % 2
+print t3

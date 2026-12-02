@@ -81,7 +81,6 @@ run_usage_error "nonexistent file" "tests/does_not_exist.tac" "tests/does_not_ex
 run_usage_error "multiple files" "only one source file" tests/tac/valid/expressions.tac tests/tac/valid/nested.tac
 run_usage_error "unknown option" "unknown option '--bogus'" --bogus tests/tac/valid/expressions.tac
 run_usage_error "conflicting phases" "choose only one phase option" --tokens --tac tests/tac/valid/expressions.tac
-run_usage_error "--run rejected" "--run is not supported" --run tests/tac/valid/expressions.tac
 run_usage_error "--strict rejected" "--strict is not supported" --strict tests/tac/valid/expressions.tac
 
 # 3. Supported single phases + diagnostic stream separation
@@ -163,7 +162,27 @@ else
     fail "semantic error suppresses TAC stdout and reports on stderr" "unexpected stdout or missing stderr error"
 fi
 
-# 4. --all on valid, syntax-invalid, and semantic-invalid inputs
+# 4. --run executes the program; invalid programs are rejected before running
+"$program" --run tests/run/arithmetic.tac > "$out/run_valid.out" 2> "$out/run_valid.err"
+status=$?
+check_status "--run valid exit 0" 0 "$status"
+check_diff "--run valid output" tests/run/arithmetic.expected "$out/run_valid.out"
+
+"$program" --run tests/run/error_division_by_zero.tac > "$out/run_err.out" 2>&1
+status=$?
+check_status "--run runtime error exit 3" 3 "$status"
+check_diff "--run runtime error output" tests/run/error_division_by_zero.expected "$out/run_err.out"
+
+"$program" --run tests/semantic/invalid/undeclared_identifier.tac > "$out/run_sem_err.out" 2> "$out/run_sem_err.err"
+status=$?
+check_status "--run semantic-invalid exit 1" 1 "$status"
+if [ ! -s "$out/run_sem_err.out" ] && grep -q "Semantic error at line" "$out/run_sem_err.err"; then
+    pass "--run semantic-invalid rejected before execution"
+else
+    fail "--run semantic-invalid rejected before execution" "program ran or missing semantic diagnostic"
+fi
+
+# 5. --all on valid, syntax-invalid, and semantic-invalid inputs
 "$program" --all tests/tac/valid/comprehensive.tac > "$out/all_valid.out" 2> "$out/all_valid.err"
 status=$?
 check_status "--all valid exit 0" 0 "$status"
@@ -173,10 +192,10 @@ if [ ! -s "$out/all_valid.err" ] &&
    grep -q "^=== Symbol Table ===$" "$out/all_valid.out" &&
    grep -q "^=== Semantic Analysis ===$" "$out/all_valid.out" &&
    grep -q "^=== TAC ===$" "$out/all_valid.out" &&
-   ! grep -q "^=== Output ===$" "$out/all_valid.out"; then
-    pass "--all valid sections (stops after TAC, no Output)"
+   grep -q "^=== Output ===$" "$out/all_valid.out"; then
+    pass "--all valid sections (includes Output)"
 else
-    fail "--all valid sections (stops after TAC, no Output)" "missing section, unexpected Output, or non-empty stderr"
+    fail "--all valid sections (includes Output)" "missing section or non-empty stderr"
 fi
 
 "$program" --all tests/parser/invalid/missing_brace.tac > "$out/all_syntax_err.out" 2> "$out/all_syntax_err.err"
