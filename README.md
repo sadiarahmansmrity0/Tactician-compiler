@@ -22,6 +22,9 @@ build/tactician-tac.exe path/to/program.tac
 ```
 
 The driver performs lexical and syntax analysis, builds the AST, runs semantic
-analysis, and emits TAC only when the preceding stages succeed. Run all module
-and end-to-end tests with `make test`; remove generated build files with
-`make clean`.
+analysis, and emits TAC only when the preceding stages succeed. Pass `--run` to
+execute a program that compiles and print its output (runtime errors exit with
+status 3), or `--all` to print every phase plus the program's output. The same
+interpreter runs programs from the plain, C, and C++ frontends. Run all module
+and end-to-end tests with `make test` (and `make interp-test` for the
+interpreter suite); remove generated build files with `make clean`.

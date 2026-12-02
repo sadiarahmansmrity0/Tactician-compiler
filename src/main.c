@@ -9,17 +9,20 @@
  *   --symtab     print the scoped symbol table
  *   --semantic   run semantic analysis and print the verdict
  *   --tac        print three-address code (default)
- *   --all        run every supported phase above, one section each
+ *   --run        run the program and print what it prints
+ *   --all        run every phase above, one section each
  *
  * Diagnostics go to stderr; phase output goes to stdout. Exit status is 0 on
- * success, 1 when the program has lexical, syntax or semantic errors, and 2
- * for usage, unsupported options, or I/O problems.
+ * success, 1 when the program has lexical, syntax or semantic errors, 2 for
+ * usage, unsupported options, or I/O problems, and 3 when a program that
+ * compiled fails while running (--run, --all).
  */
 #include "lexer.h"
 #include "parser.h"
 #include "symbol_table.h"
 #include "semantic.h"
 #include "tac.h"
+#include "interpreter.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,6 +42,7 @@ typedef enum Mode {
     MODE_SYMTAB,
     MODE_SEMANTIC,
     MODE_TAC,
+    MODE_RUN,
     MODE_ALL
 } Mode;
 
@@ -54,7 +58,8 @@ static void print_usage(FILE *output, const char *program)
             "  --symtab    print the scoped symbol table\n"
             "  --semantic  run semantic analysis and print the verdict\n"
             "  --tac       print three-address code (default)\n"
-            "  --all       run every supported phase and print each one\n"
+            "  --run       run the program and print its output\n"
+            "  --all       run every phase and print each one\n"
             "  --strict    require the language's program wrapper\n"
             "  --help      show this message\n"
             "  --version   show compiler version\n",
@@ -69,7 +74,8 @@ static void print_usage(FILE *output, const char *program)
             "  --symtab    print the scoped symbol table\n"
             "  --semantic  run semantic analysis and print the verdict\n"
             "  --tac       print three-address code (default)\n"
-            "  --all       run every supported phase and print each one\n"
+            "  --run       run the program and print its output\n"
+            "  --all       run every phase and print each one\n"
             "  --help      show this message\n"
             "  --version   show compiler version\n",
             TACTICIAN_VERSION, program);
@@ -184,6 +190,16 @@ static int run_tac(const AstProgram *program)
     return 0;
 }
 
+/* Returns 0 when the program ran to the end, 3 on a runtime error. */
+static int run_program(const AstProgram *program)
+{
+    InterpreterStatus status = interpreter_run(program, stdout, stderr,
+                                               INTERPRETER_DEFAULT_STEP_LIMIT);
+    if (status == INTERPRETER_OK) return 0;
+    if (status == INTERPRETER_OUT_OF_MEMORY) fputs("out of memory while running the program\n", stderr);
+    return status == INTERPRETER_RUNTIME_ERROR ? 3 : 2;
+}
+
 static void section(const char *title)
 {
     printf("=== %s ===\n", title);
@@ -230,6 +246,13 @@ static int run_all(FILE *input)
         puts("(not generated: symbol table could not be built)");
     }
 
+    section("Output");
+    if (status == 0) {
+        status = run_program(program);
+    } else {
+        puts("(not run: the program did not compile)");
+    }
+
     ast_program_free(program);
     return status;
 }
@@ -259,6 +282,10 @@ static int run_mode(Mode mode, FILE *input)
     case MODE_TAC:
         status = run_semantic(program, 0);
         if (status == 0) status = run_tac(program);
+        break;
+    case MODE_RUN:
+        status = run_semantic(program, 0);
+        if (status == 0) status = run_program(program);
         break;
     default:
         break;
@@ -295,8 +322,7 @@ int main(int argc, char **argv)
 #endif
             return 0;
         } else if (strcmp(arg, "--run") == 0) {
-            fputs("--run is not supported yet: interpreter is not integrated\n", stderr);
-            return 2;
+            chosen = MODE_RUN;
         } else if (strcmp(arg, "--strict") == 0) {
 #ifdef TACTICIAN_LANG_FRONTEND
             parser_set_strict(1);
