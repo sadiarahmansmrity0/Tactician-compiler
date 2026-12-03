@@ -137,7 +137,7 @@ test: $(LEXER_EXE) $(PARSER_EXE) $(SYMBOL_TABLE_EXE) $(SYMBOL_TABLE_TEST_EXE) $(
 	build/tac-tests.exe
 	sh tests/run_tac_tests.sh
 
-interp-test: $(DRIVER_EXE) $(BUILD_DIR)/tactician-c.exe $(BUILD_DIR)/tactician-cpp.exe
+interp-test: $(DRIVER_EXE) $(BUILD_DIR)/tactician-c.exe $(BUILD_DIR)/tactician-cpp.exe $(BUILD_DIR)/tactician-java.exe
 	sh tests/run_interp_tests.sh
 
 clean:

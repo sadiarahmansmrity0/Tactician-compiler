@@ -3,8 +3,8 @@
 #
 #   1. tests/run/     programs run with --run: printed output, or a runtime
 #                     error (files named error_*, exit status 3). Each program
-#                     runs through the plain, C and C++ frontends.
-#   2. tests/shared/  the same program in plain, C and C++ style; all of them
+#                     runs through the plain, C, C++ and Java frontends.
+#   2. tests/shared/  the same program in plain, C, C++ and Java style; all of them
 #                     must produce the one expected program output (name.output).
 #
 # Set UPDATE=1 to (re)write missing expected files instead of failing.
@@ -64,7 +64,7 @@ for input in tests/run/*.tac; do
     name=$(basename "$input" .tac)
     want=0
     case "$name" in error_*) want=3 ;; esac
-    for suffix in "" -c -cpp; do
+    for suffix in "" -c -cpp -java; do
         run "$suffix" --run "$input" "$OUT/run-$name-$suffix"
         check "[run] $name via tactician$suffix" "tests/run/$name.expected" "$want" "$status" "$OUT/run-$name-$suffix"
     done
@@ -76,11 +76,12 @@ echo "== shared programs (identical output when run)"
 for expected in tests/shared/*.output; do
     [ -f "$expected" ] || continue
     name=$(basename "$expected" .output)
-    for suffix in "" -c -cpp; do
+    for suffix in "" -c -cpp -java; do
         case "$suffix" in
             "")   style=tac ;;
             -c)   style=c ;;
             -cpp) style=cpp ;;
+            -java) style=java ;;
         esac
         run "$suffix" --run "tests/shared/$name.$style" "$OUT/shared-run-$name-$suffix"
         check "[shared] $name: $style style runs" "$expected" 0 "$status" "$OUT/shared-run-$name-$suffix"
