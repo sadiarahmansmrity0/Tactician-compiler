@@ -6,9 +6,14 @@ src/parser/parser.output
 
 # Compiled executables and object files
 tactician
+*.exe
 *.o
 *.out
 build/
+
+# Python
+__pycache__/
+*.pyc
 
 # Java compiled classes and IntelliJ project files
 *.class
@@ -21,3 +26,6 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Local Claude Code app settings
+.claude/

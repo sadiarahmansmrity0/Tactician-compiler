@@ -1,0 +1,7 @@
+# Shell scripts and build files must keep LF endings, even when checked out on
+# Windows, or Linux builds (Docker, Render) fail.
+*.sh       text eol=lf
+Makefile   text eol=lf
+Dockerfile text eol=lf
+*.l        text eol=lf
+*.y        text eol=lf
