@@ -26,7 +26,7 @@ FRONTEND_SOURCES = src/frontend/token.c src/frontend/lexer_support.c src/fronten
 FRONTEND_HEADERS = $(wildcard src/frontend/*.h)
 LANG_CFLAGS = -std=c99 -Wall -Wextra -pedantic -O1 -Isrc/frontend -Isrc/core -Isrc/core/ast -Isrc/core/common -Isrc/core/semantic -Isrc/core/symbol_table -Isrc/core/tac -Isrc/core/interpreter
 
-.PHONY: all lexer parser symbol-table semantic tac driver c cpp test interp-test clean
+.PHONY: all lexer parser symbol-table semantic tac driver c cpp java test java-test interp-test clean
 
 all: tac
 
@@ -106,6 +106,25 @@ $(BUILD_DIR)/tactician-cpp.exe: $(BUILD_DIR)/cpp/parser.tab.c $(BUILD_DIR)/cpp/p
 	$(CC) $(LANG_CFLAGS) -DTACTICIAN_LANG_FRONTEND -I$(BUILD_DIR)/cpp -o $@ $(BUILD_DIR)/cpp/parser.tab.c $(BUILD_DIR)/cpp/lexer.o $(FRONTEND_SOURCES) src/core/ast/ast.c $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) $(INTERP_CORE) src/main.c
 
 cpp: $(BUILD_DIR)/tactician-cpp.exe
+
+$(BUILD_DIR)/java/parser.tab.c $(BUILD_DIR)/java/parser.tab.h: src/lang/java/parser.y $(FRONTEND_HEADERS) src/core/ast/ast.h
+	mkdir -p $(BUILD_DIR)/java
+	$(BISON) -d -o $(BUILD_DIR)/java/parser.tab.c $<
+
+$(BUILD_DIR)/java/lexer.c: src/lang/java/lexer.l $(FRONTEND_HEADERS)
+	mkdir -p $(BUILD_DIR)/java
+	$(FLEX) -o $@ $<
+
+$(BUILD_DIR)/java/lexer.o: $(BUILD_DIR)/java/lexer.c $(FRONTEND_HEADERS)
+	$(CC) -std=c99 -O1 -Isrc/frontend -c -o $@ $<
+
+$(BUILD_DIR)/tactician-java.exe: $(BUILD_DIR)/java/parser.tab.c $(BUILD_DIR)/java/parser.tab.h $(BUILD_DIR)/java/lexer.o $(FRONTEND_SOURCES) src/core/ast/ast.c $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) $(INTERP_CORE) src/main.c $(FRONTEND_HEADERS) src/core/tac/tac.h src/core/semantic/semantic.h src/core/symbol_table/symbol_table.h src/core/interpreter/interpreter.h src/core/ast/ast.h src/core/common/source_location.h
+	$(CC) $(LANG_CFLAGS) -DTACTICIAN_LANG_FRONTEND -I$(BUILD_DIR)/java -o $@ $(BUILD_DIR)/java/parser.tab.c $(BUILD_DIR)/java/lexer.o $(FRONTEND_SOURCES) src/core/ast/ast.c $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) $(INTERP_CORE) src/main.c
+
+java: $(BUILD_DIR)/tactician-java.exe
+
+java-test: $(BUILD_DIR)/tactician-java.exe
+	sh tests/run_java_tests.sh
 
 $(TAC_TEST_EXE): $(PARSER_C) $(PARSER_H) $(LEXER_C) $(PARSER_CORE_SOURCES) $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) tests/tac_unit.c src/core/tac/tac.h src/core/semantic/semantic.h src/core/symbol_table/symbol_table.h src/parser/parser.h src/core/ast/ast.h src/lexer/lexer.h src/lexer/token.h src/core/common/source_location.h
 	$(CC) $(CFLAGS) -Ibuild -Isrc/parser -o $@ $(PARSER_C) $(LEXER_C) $(PARSER_CORE_SOURCES) $(SYMBOL_TABLE_SOURCE) $(SEMANTIC_CORE) $(TAC_CORE) tests/tac_unit.c
