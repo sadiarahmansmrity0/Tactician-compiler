@@ -23,7 +23,7 @@ LETTER      [A-Za-z_]
 IDENTIFIER  {LETTER}[A-Za-z0-9_]*
 INTEGER     {DIGIT}+
 FLOATING    {DIGIT}+\.{DIGIT}+
-HSPACE      [ 	]*
+JAVA_WS     [ \t\f\v\r\n]*
 
 %%
 
@@ -45,8 +45,8 @@ HSPACE      [ 	]*
 "static"                { return lexsup_emit(TOKEN_STATIC, yytext, yyleng); }
 "void"                  { return lexsup_emit(TOKEN_VOID, yytext, yyleng); }
 "String"                { return lexsup_emit(TOKEN_STRING_TYPE, yytext, yyleng); }
-"System"{HSPACE}"."{HSPACE}"out"{HSPACE}"."{HSPACE}"println"  { return lexsup_emit(TOKEN_PRINTLN, yytext, yyleng); }
-"System"{HSPACE}"."{HSPACE}"out"{HSPACE}"."{HSPACE}"print"    { return lexsup_emit(TOKEN_PRINTLN, yytext, yyleng); }
+"System"{JAVA_WS}"."{JAVA_WS}"out"{JAVA_WS}"."{JAVA_WS}"println"  { return lexsup_emit(TOKEN_PRINTLN, yytext, yyleng); }
+"System"{JAVA_WS}"."{JAVA_WS}"out"{JAVA_WS}"."{JAVA_WS}"print"    { return lexsup_emit(TOKEN_PRINTLN, yytext, yyleng); }
 "["                     { return lexsup_emit(TOKEN_LBRACKET, yytext, yyleng); }
 "]"                     { return lexsup_emit(TOKEN_RBRACKET, yytext, yyleng); }
 
