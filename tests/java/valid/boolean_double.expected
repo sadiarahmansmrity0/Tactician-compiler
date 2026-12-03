@@ -1,0 +1,11 @@
+t1 = 3 / 2.0
+ratio = t1
+t2 = false
+if ratio > 1 goto L1
+goto L2
+L1:
+t2 = true
+L2:
+ready = t2
+print ready
+print ratio

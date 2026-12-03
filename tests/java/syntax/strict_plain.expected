@@ -1,0 +1,1 @@
+1:1: --strict: a Java program must be wrapped in a class with public static void main(String[] args)

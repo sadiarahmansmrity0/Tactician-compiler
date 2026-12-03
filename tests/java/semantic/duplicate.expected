@@ -1,0 +1,2 @@
+Semantic error at line 4: Duplicate declaration of 'count' in the same scope.
+Semantic error at line 5: While condition must be bool, but found int.
