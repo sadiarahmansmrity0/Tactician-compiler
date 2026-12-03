@@ -1,30 +1,132 @@
 # Tactician Compiler 🚀
-A custom mini-programming language compiler front-end with Three Address Code (TAC) generation, built using Flex, Bison, and C.
+A custom mini-programming language compiler front-end with Three Address Code
+(TAC) generation and a shared program interpreter, built using Flex, Bison, and C.
 
 - **Course:** Compiler Construction Lab (CSE)
 - **Institution:** Metropolitan University, Bangladesh
 - **Team Members:** Sadia Rahman - (232-115-092)
                     Tabassum zaman - (232-115-098)
 
-## Build and run
+## Overview
 
-The integrated command-line compiler builds with the project toolchain (GCC,
-Flex, Bison, and Make):
+Tactician compiles one small language written in three surface styles — the
+manual's **plain/TAC form**, **C style**, and **C++ style** — down to a common
+Three-Address Code, and can then **run** the program. Each style has its own
+Flex lexer and Bison parser, but all three share one AST, symbol table, semantic
+analyzer, TAC generator, and interpreter, so the same program written in any
+style produces **identical TAC** and, when run, **identical output**.
 
-```sh
-make
+```text
+  plain / TAC source ─┐
+  C source           ─┼─► (shared) AST ─► symbol table ─► semantic ─► TAC ─► run (output)
+  C++ source         ─┘
 ```
 
-To compile a Tactician source file and print its Three-Address Code:
+## Supported input
+
+- **Plain / TAC form** (no options): `int x; x = 5; print x;` — see
+  [docs/grammar.md](docs/grammar.md).
+- **C style** (`tactician-c`): `#include <stdio.h>` + `int main() { … return 0; }`,
+  printing with `printf("%d\n", x);` — see [docs/grammar-c.md](docs/grammar-c.md).
+- **C++ style** (`tactician-cpp`): `#include <iostream>` + `using namespace std;` +
+  `int main() { … }`, printing with `cout << x << endl;` — see
+  [docs/grammar-cpp.md](docs/grammar-cpp.md).
+
+Types are `int`, `float`, and `bool`.
+
+## Architecture and shared phases
+
+The driver runs the phases in order and stops at the first failure:
+
+1. **Lexer** — tokens with `line:column`.
+2. **Parser** — builds the shared AST.
+3. **Symbol table** — scoped declarations.
+4. **Semantic analysis** — type and scope checks.
+5. **TAC generator** — three-address code (only if the stages above succeed).
+6. **Interpreter** — executes the checked AST and prints program output.
+
+The interpreter and all shared phases live under `src/core/`; the per-language
+lexers and parsers live under `src/lang/c/` and `src/lang/cpp/`; the single
+driver is `src/main.c`.
+
+## Build
+
+You need GCC, Flex, Bison, and Make (MinGW/MSYS on Windows).
 
 ```sh
-build/tactician-tac.exe path/to/program.tac
+make                # build build/tactician-tac.exe (TAC driver, default target)
+make driver         # build build/tactician.exe      (shared driver, plain form)
+make c              # build build/tactician-c.exe    (C frontend)
+make cpp            # build build/tactician-cpp.exe  (C++ frontend)
+make test           # build and run the module/end-to-end test suites
+make interp-test    # build the compilers and run the interpreter suite
+make clean          # remove build/
 ```
 
-The driver performs lexical and syntax analysis, builds the AST, runs semantic
-analysis, and emits TAC only when the preceding stages succeed. Pass `--run` to
-execute a program that compiles and print its output (runtime errors exit with
-status 3), or `--all` to print every phase plus the program's output. The same
-interpreter runs programs from the plain, C, and C++ frontends. Run all module
-and end-to-end tests with `make test` (and `make interp-test` for the
-interpreter suite); remove generated build files with `make clean`.
+The standalone phase drivers (`lexer`, `parser`, `symbol-table`, `semantic`,
+`tac`) can each be built with `make <phase>`.
+
+## Usage
+
+```text
+tactician [phase option] source-file
+```
+
+| Option | Output |
+|---|---|
+| `--tokens` | token stream, with line:column |
+| `--ast` | abstract syntax tree |
+| `--symtab` | scoped symbol table |
+| `--semantic` | semantic analysis result |
+| `--tac` | three-address code (the default) |
+| `--run` | run the program and print its output |
+| `--all` | every phase above, one section each |
+| `--strict` | require the language's `main` wrapper (C/C++ frontends) |
+| `--help`, `--version` | usage / version |
+
+Exit status: `0` success, `1` lexical/syntax/semantic errors (no TAC is
+produced), `2` usage or file errors, `3` the program compiled but failed while
+running (for example, division by zero). Diagnostics go to stderr.
+
+```sh
+build/tactician.exe   --tac tests/tac/valid/expressions.tac
+build/tactician-c.exe --tac examples/c/countdown.c
+build/tactician-cpp.exe --run examples/cpp/countdown.cpp
+```
+
+## Shared interpreter and `--run`
+
+`--run` (and the **Output** section of `--all`) executes a program that has
+passed semantic analysis and prints what its `print` / `printf` / `cout`
+statements produce. The same interpreter is linked into the plain, C, and C++
+compilers, so all three run programs identically. Runtime errors (division or
+modulo by zero, use of an unassigned variable, integer overflow, or exceeding
+the step limit) stop the program and exit with status `3`. See
+[docs/interpreter-design.md](docs/interpreter-design.md).
+
+## Examples
+
+Sample programs for the command-line compilers live in:
+
+- `examples/c/` — C-style programs (valid and `error_*` demonstrations).
+- `examples/cpp/` — C++-style programs (valid and `error_*` demonstrations).
+
+## Tests
+
+`make test` runs the lexer, parser, symbol-table, semantic, and TAC suites plus
+the TAC unit test. `make interp-test` runs the interpreter suite: the programs in
+`tests/run/` (arithmetic, booleans, loops, and every runtime error) and the
+shared programs in `tests/shared/` (whose plain, C, and C++ versions must produce
+the same output), each executed through all three compilers. The C and C++
+frontend suites run with `sh tests/run_c_tests.sh` and `sh tests/run_cpp_tests.sh`.
+
+## Documentation
+
+- [docs/grammar.md](docs/grammar.md): the plain grammar, precedence, and typing rules
+- [docs/grammar-c.md](docs/grammar-c.md), [docs/grammar-cpp.md](docs/grammar-cpp.md): the C and C++ style layers
+- [docs/interpreter-design.md](docs/interpreter-design.md): the program runner
+- Design notes: [lexer](docs/lexer-design.md), [parser](docs/parser-design.md),
+  [symbol table](docs/symbol-table-design.md), [semantic](docs/semantic-design.md),
+  [TAC](docs/tac-design.md)
+- [docs/decisions.md](docs/decisions.md): project decisions
+- [docs/report.md](docs/report.md): project report
