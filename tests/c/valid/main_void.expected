@@ -1,0 +1,3 @@
+t1 = 1.5 * 2
+ratio = t1
+print ratio

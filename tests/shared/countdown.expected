@@ -1,0 +1,13 @@
+n = 5
+total = 0
+L1:
+if n > 0 goto L2
+goto L3
+L2:
+t1 = total + n
+total = t1
+t2 = n - 1
+n = t2
+goto L1
+L3:
+print total

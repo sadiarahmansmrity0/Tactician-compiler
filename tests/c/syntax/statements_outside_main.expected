@@ -1,0 +1,1 @@
+2:1: statements outside main() are not allowed once main() is defined

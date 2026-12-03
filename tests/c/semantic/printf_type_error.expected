@@ -1,0 +1,2 @@
+Semantic error at line 5: Operator '+' requires numeric operands, but found int and bool.
+Semantic error at line 6: If condition must be bool, but found int.

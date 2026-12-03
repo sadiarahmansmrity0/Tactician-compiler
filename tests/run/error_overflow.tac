@@ -1,0 +1,4 @@
+int big;
+big = 9223372036854775807;
+print big;
+big = big + 1;

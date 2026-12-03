@@ -1,0 +1,10 @@
+t1 = false
+if 1 < 2 goto L3
+goto L2
+L3:
+goto L1
+L1:
+t1 = true
+L2:
+ready = t1
+print ready

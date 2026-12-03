@@ -1,0 +1,2 @@
+4:11: lexical error: invalid character '$' near '$'
+4:13 near '4': syntax error, unexpected integer literal, expecting ;
