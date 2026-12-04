@@ -21,6 +21,28 @@ To compile a Tactician source file and print its Three-Address Code:
 build/tactician-tac.exe path/to/program.tac
 ```
 
+## Web interface
+
+Build the three language frontends, then start the local web app:
+
+```sh
+make c cpp java
+python server/server.py
+```
+
+Open <http://localhost:8000>. The editor can compile C, C++, and Java source,
+load bundled examples, and show tokens, the AST, symbol table, semantic
+diagnostics, TAC, and program output. The HTTP API is documented at the top of
+`server/server.py`; it uses only Python's standard library.
+
+Run the API integration checks with:
+
+```sh
+python -m unittest discover -s tests -p 'test_*.py'
+```
+
+The server accepts `HOST`, `PORT`, and `TACTICIAN_BUILD` environment variables.
+
 The driver performs lexical and syntax analysis, builds the AST, runs semantic
 analysis, and emits TAC only when the preceding stages succeed. Pass `--run` to
 execute a program that compiles and print its output (runtime errors exit with

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tactician Compiler</title>
+  <meta name="description" content="Compile C, C++ and Java style Tactician programs to three-address code.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="assets/logo-mark.png" width="44" height="44" alt="" aria-hidden="true">
+      <div>
+        <h1>Tactician</h1>
+        <p class="brand-sub">three front ends · one core · same TAC</p>
+      </div>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="Compiler controls">
+      <div class="segmented" role="radiogroup" aria-label="Source language" id="language-switch">
+        <button type="button" role="radio" data-lang="c" aria-checked="true">C</button>
+        <button type="button" role="radio" data-lang="cpp" aria-checked="false">C++</button>
+        <button type="button" role="radio" data-lang="java" aria-checked="false">Java</button>
+      </div>
+
+      <label class="select-wrap">
+        <span class="visually-hidden">Examples</span>
+        <select id="examples" aria-label="Load an example program">
+          <option value="">Examples…</option>
+        </select>
+      </label>
+
+      <button type="button" class="ghost" id="open-button" title="Open a source file">Open</button>
+      <input type="file" id="open-input" accept=".c,.cpp,.cc,.java,.tac,.txt" hidden>
+      <button type="button" class="ghost" id="save-button" title="Save the editor contents">Save</button>
+
+      <label class="toggle" title="Require the language's main() or class wrapper">
+        <input type="checkbox" id="strict">
+        <span>Strict</span>
+      </label>
+
+      <button type="button" class="ghost icon" id="theme-button" aria-label="Switch colour theme" title="Switch colour theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+      </button>
+
+      <button type="button" class="primary" id="compile-button">
+        Compile <kbd>Ctrl ↵</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="pane editor-pane" aria-label="Source editor">
+      <div class="pane-head">
+        <span class="file-name" id="file-name">main.c</span>
+        <span class="pane-hint" id="language-hint">C style · printf · #include &lt;stdio.h&gt;</span>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"
+                  aria-label="Program source code" wrap="off"></textarea>
+      </div>
+    </section>
+
+    <section class="pane output-pane" aria-label="Compiler output">
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" data-tab="tokens" aria-selected="false">Tokens</button>
+        <button type="button" role="tab" data-tab="ast" aria-selected="false">AST</button>
+        <button type="button" role="tab" data-tab="symtab" aria-selected="false">Symbol Table</button>
+        <button type="button" role="tab" data-tab="semantic" aria-selected="false">Semantic</button>
+        <button type="button" role="tab" data-tab="tac" aria-selected="false">TAC</button>
+        <button type="button" role="tab" data-tab="output" aria-selected="true">Output</button>
+        <button type="button" role="tab" data-tab="errors" aria-selected="false">Errors <span class="badge" id="error-count" hidden>0</span></button>
+      </div>
+      <div class="output" id="output" role="tabpanel" tabindex="0">
+        <div class="empty-state">
+          <p>Write a program, or pick one from <strong>Examples</strong>, then press <strong>Compile</strong>.</p>
+          <p class="muted">The same program in C, C++ or Java style produces identical three-address code.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar" aria-live="polite">
+    <span class="status-pill" id="status-pill" data-state="idle">Ready</span>
+    <span id="status-text">tactician-c</span>
+    <span class="spacer"></span>
+    <span id="cursor-pos">Ln 1, Col 1</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
