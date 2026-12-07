@@ -1,0 +1,2 @@
+3:9: lexical error: unterminated block comment starting at line 3, column 9
+6:1 at end of file: syntax error, unexpected end of file

@@ -1,0 +1,17 @@
+count = 3
+done = false
+L1:
+if done goto L3
+goto L2
+L2:
+print count
+t1 = count - 1
+count = t1
+if count == 0 goto L4
+goto L5
+L4:
+done = true
+L5:
+goto L1
+L3:
+print count

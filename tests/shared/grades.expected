@@ -1,0 +1,21 @@
+score = 72
+t1 = score / 2.0
+average = t1
+t2 = false
+if score >= 50 goto L3
+goto L2
+L3:
+if score > 100 goto L2
+goto L1
+L1:
+t2 = true
+L2:
+passed = t2
+if passed goto L4
+goto L5
+L4:
+print average
+goto L6
+L5:
+print score
+L6:

@@ -1,0 +1,513 @@
+:root {
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --surface-2: #f8f7f3;
+  --border: #dedbd2;
+  --text: #1d2420;
+  --muted: #69716b;
+  --accent: #2f6f5e;
+  --accent-strong: #245a4c;
+  --accent-soft: #e3efe9;
+  --danger: #b4412f;
+  --danger-soft: #f8e4df;
+  --warn: #9a6a12;
+  --ok: #2f7d4f;
+  --code-label: #7a4bb0;
+  --code-keyword: #2f6f5e;
+  --code-temp: #9a5b12;
+  --code-number: #2d62b0;
+  --code-string: #a0452f;
+  --gutter: #9aa19b;
+  --shadow: 0 1px 2px rgba(20, 30, 25, 0.06), 0 4px 16px rgba(20, 30, 25, 0.05);
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Buttons: depth and motion */
+  --btn-radius: 10px;
+  --surface-hover: #f1f0ea;
+  --btn-shadow: 0 1px 2px rgba(20, 30, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --btn-shadow-hover: 0 4px 12px rgba(20, 30, 25, 0.10), 0 1px 3px rgba(20, 30, 25, 0.08);
+  --btn-shadow-active: inset 0 1px 2px rgba(20, 30, 25, 0.14);
+  --accent-shadow: 0 2px 6px rgba(47, 111, 94, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --accent-shadow-hover: 0 8px 20px rgba(47, 111, 94, 0.32), 0 2px 5px rgba(47, 111, 94, 0.22);
+  --on-accent: #ffffff;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131715;
+    --surface: #1a1f1c;
+    --surface-2: #161a18;
+    --border: #2c332f;
+    --text: #e3e8e4;
+    --muted: #8d978f;
+    --accent: #5fb89c;
+    --accent-strong: #79caaf;
+    --accent-soft: #1f322b;
+    --danger: #ec8a77;
+    --danger-soft: #3a211c;
+    --warn: #e0b25c;
+    --ok: #6fca93;
+    --code-label: #c49bf0;
+    --code-keyword: #6fcaa9;
+    --code-temp: #e6ad62;
+    --code-number: #82aef0;
+    --code-string: #ee9a85;
+    --gutter: #5c655f;
+    --shadow: none;
+    --surface-hover: #232a26;
+    --btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --btn-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.50), 0 1px 3px rgba(0, 0, 0, 0.40);
+    --btn-shadow-active: inset 0 1px 3px rgba(0, 0, 0, 0.60);
+    --accent-shadow: 0 2px 8px rgba(95, 184, 156, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --accent-shadow-hover: 0 8px 24px rgba(95, 184, 156, 0.30), 0 2px 6px rgba(0, 0, 0, 0.40);
+    --on-accent: #0c1511;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #131715;
+  --surface: #1a1f1c;
+  --surface-2: #161a18;
+  --border: #2c332f;
+  --text: #e3e8e4;
+  --muted: #8d978f;
+  --accent: #5fb89c;
+  --accent-strong: #79caaf;
+  --accent-soft: #1f322b;
+  --danger: #ec8a77;
+  --danger-soft: #3a211c;
+  --warn: #e0b25c;
+  --ok: #6fca93;
+  --code-label: #c49bf0;
+  --code-keyword: #6fcaa9;
+  --code-temp: #e6ad62;
+  --code-number: #82aef0;
+  --code-string: #ee9a85;
+  --gutter: #5c655f;
+  --shadow: none;
+  --surface-hover: #232a26;
+  --btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --btn-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.50), 0 1px 3px rgba(0, 0, 0, 0.40);
+  --btn-shadow-active: inset 0 1px 3px rgba(0, 0, 0, 0.60);
+  --accent-shadow: 0 2px 8px rgba(95, 184, 156, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --accent-shadow-hover: 0 8px 24px rgba(95, 184, 156, 0.30), 0 2px 6px rgba(0, 0, 0, 0.40);
+  --on-accent: #0c1511;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 var(--sans);
+}
+
+button, select, input { font: inherit; color: inherit; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---- top bar ---------------------------------------------------------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
+.brand-sub { margin: 0; font-size: 12px; color: var(--muted); }
+.brand-mark {
+  display: block;
+  width: 44px; height: 44px;
+  object-fit: contain;
+  flex: none;
+}
+
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ---- buttons -------------------------------------------------------- */
+
+button {
+  position: relative;
+  overflow: hidden;           /* keeps the click ripple inside the button */
+  cursor: pointer;
+  border-radius: var(--btn-radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 6px 14px;
+  min-height: 36px;
+  font-weight: 500;
+  box-shadow: var(--btn-shadow);
+  transition:
+    background-color .18s var(--ease),
+    border-color .18s var(--ease),
+    box-shadow .22s var(--ease),
+    transform .18s var(--ease),
+    color .18s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--border) 60%, var(--accent));
+  box-shadow: var(--btn-shadow-hover);
+  transform: translateY(-1px);
+}
+button:active:not(:disabled) {
+  box-shadow: var(--btn-shadow-active);
+  transform: translateY(0) scale(.97);
+  transition-duration: .06s;
+}
+button:disabled { cursor: not-allowed; opacity: .6; box-shadow: none; }
+button:focus-visible, select:focus-visible, textarea:focus-visible, .output:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Toolbar secondary buttons (Open, Save, theme) */
+button.ghost { background: var(--surface); }
+button.icon { display: grid; place-items: center; padding: 6px 9px; min-width: 38px; }
+button.icon svg { transition: transform .35s var(--ease); }
+button.icon:hover svg { transform: rotate(-20deg); }
+
+/* Primary action (Compile) */
+button.primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent));
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+  padding: 6px 16px;
+  display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: var(--accent-shadow);
+  overflow: hidden;
+}
+button.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-strong) 90%, white), var(--accent-strong));
+  border-color: var(--accent-strong);
+  box-shadow: var(--accent-shadow-hover);
+  transform: translateY(-2px);
+}
+button.primary:active:not(:disabled) {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .22);
+  transform: translateY(0) scale(.97);
+}
+/* Soft sheen that sweeps across the primary button on hover. */
+button.primary::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .6s var(--ease);
+  pointer-events: none;
+}
+button.primary:hover:not(:disabled)::after { transform: translateX(120%); }
+/* While compiling: gentle pulse instead of a dead-looking button. */
+button.primary:disabled { opacity: .8; cursor: progress; animation: busy-pulse 1s ease-in-out infinite; }
+@keyframes busy-pulse { 50% { opacity: .55; } }
+
+kbd {
+  font: 11px var(--mono); padding: 1px 5px; border-radius: 5px;
+  background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .3);
+}
+
+/* Click ripple: app.js adds a .ripple span at the pointer position. */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .22;
+  transform: scale(0);
+  animation: ripple .55s var(--ease) forwards;
+  pointer-events: none;
+}
+@keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
+
+/* Language switch */
+.segmented {
+  display: inline-flex; padding: 3px; gap: 2px; border-radius: calc(var(--btn-radius) + 2px);
+  background: var(--surface-2); border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .06);
+}
+.segmented button {
+  border: none; background: transparent; min-height: 30px; padding: 4px 15px;
+  border-radius: var(--btn-radius); color: var(--muted); font-weight: 600;
+  box-shadow: none;
+}
+.segmented button:hover:not([aria-checked="true"]) {
+  background: var(--surface-hover); color: var(--text); box-shadow: none; transform: none;
+}
+.segmented button[aria-checked="true"] {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 0 0 1px var(--border), var(--btn-shadow-hover);
+}
+.segmented button[aria-checked="true"]:hover { transform: none; }
+
+select {
+  min-height: 36px; padding: 6px 30px 6px 12px;
+  border: 1px solid var(--border); border-radius: var(--btn-radius); background: var(--surface);
+  max-width: 220px; cursor: pointer;
+  box-shadow: var(--btn-shadow);
+  transition: box-shadow .22s var(--ease), border-color .18s var(--ease), transform .18s var(--ease);
+}
+select:hover {
+  border-color: color-mix(in srgb, var(--border) 60%, var(--accent));
+  box-shadow: var(--btn-shadow-hover);
+  transform: translateY(-1px);
+}
+
+.toggle {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+  border-radius: var(--btn-radius);
+  color: var(--muted); cursor: pointer; user-select: none;
+  transition: background-color .18s var(--ease), color .18s var(--ease);
+}
+.toggle:hover { background: var(--surface-hover); color: var(--text); }
+.toggle input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  button, select, .toggle, button.icon svg, button.primary::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  button:hover, button:active, select:hover { transform: none !important; }
+  .ripple { display: none; }
+}
+
+/* ---- workspace -------------------------------------------------------- */
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 20px;
+}
+
+.pane {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.pane-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+}
+.file-name { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.pane-hint { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.editor { flex: 1; min-height: 0; display: flex; position: relative; }
+
+.gutter {
+  flex: none;
+  min-width: 44px;
+  padding: 12px 8px 12px 0;
+  text-align: right;
+  font: 13px/1.6 var(--mono);
+  color: var(--gutter);
+  background: var(--surface-2);
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  user-select: none;
+}
+.gutter div { padding-left: 10px; }
+.gutter .has-error { color: var(--danger); font-weight: 700; background: var(--danger-soft); }
+
+textarea#source {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  margin: 0;
+  padding: 12px 14px;
+  background: transparent;
+  color: var(--text);
+  font: 13px/1.6 var(--mono);
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+}
+textarea#source:focus-visible { outline: none; }
+
+/* ---- output ----------------------------------------------------------- */
+
+.tabs {
+  display: flex; gap: 2px; padding: 6px 8px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tabs button {
+  border: none; border-radius: 8px 8px 0 0; background: transparent;
+  padding: 8px 9px; min-height: 36px; color: var(--muted); font-weight: 600;
+  white-space: nowrap; border-bottom: 2px solid transparent;
+}
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.badge {
+  display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px;
+  border-radius: 9px; background: var(--danger); color: #fff;
+  font-size: 11px; line-height: 18px; text-align: center;
+}
+
+.output {
+  flex: 1; min-height: 0; overflow: auto;
+  padding: 12px 14px;
+  font: 13px/1.6 var(--mono);
+}
+.output pre { margin: 0; white-space: pre; }
+.output .muted, .muted { color: var(--muted); }
+
+.empty-state { font-family: var(--sans); color: var(--text); max-width: 46ch; padding: 24px 8px; }
+.empty-state p { margin: 0 0 8px; }
+
+.note {
+  font-family: var(--sans); color: var(--muted);
+  padding: 8px 10px; border-radius: 8px; background: var(--surface-2);
+  border: 1px dashed var(--border); margin-bottom: 10px;
+}
+
+.tok-kind { color: var(--code-keyword); }
+.tok-pos { color: var(--gutter); }
+.tok-error { color: var(--danger); }
+.tac-label { color: var(--code-label); font-weight: 600; }
+.tac-keyword { color: var(--code-keyword); font-weight: 600; }
+.tac-temp { color: var(--code-temp); }
+.tac-number { color: var(--code-number); }
+.ast-node { color: var(--code-keyword); }
+.ast-detail { color: var(--code-string); }
+.ok-line { color: var(--ok); }
+.fail-line { color: var(--danger); }
+
+.error-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.error-list button {
+  width: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr; gap: 10px;
+  align-items: baseline;
+  padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--danger-soft);
+  font: 13px/1.5 var(--mono);
+}
+.error-list .where { color: var(--danger); font-weight: 700; white-space: nowrap; }
+.error-list .what { white-space: pre-wrap; overflow-wrap: anywhere; }
+.success-box {
+  font-family: var(--sans); padding: 12px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--text);
+}
+
+/* ---- status bar ------------------------------------------------------- */
+
+.statusbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 20px; border-top: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); font-size: 12px;
+}
+.statusbar .spacer { flex: 1; }
+.status-pill {
+  padding: 1px 9px; border-radius: 999px; font-weight: 600;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.status-pill[data-state="ok"] { color: var(--ok); border-color: currentColor; }
+.status-pill[data-state="fail"] { color: var(--danger); border-color: currentColor; }
+.status-pill[data-state="busy"] { color: var(--warn); border-color: currentColor; }
+
+/* ---- small screens ---------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(320px, 1fr); }
+  body { height: auto; min-height: 100%; }
+}
+
+@media (max-width: 600px) {
+  .topbar, .workspace, .statusbar { padding-left: 16px; padding-right: 16px; }
+  .toolbar { width: 100%; }
+  .toolbar button.primary { margin-left: auto; }
+  kbd { display: none; }
+  .pane-hint { display: none; }
+  select { max-width: 150px; }
+}
+
+/* Show operators exactly as typed: no "!=" -> "≠" font ligatures in code.
+   Kept last because the `font` shorthands above reset font-variant. */
+textarea#source, .output, .gutter, .file-name, .error-list button {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* ---- program output (Output tab) -------------------------------------- */
+
+.output pre.program-output {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.runtime-error {
+  width: 100%; margin-top: 10px; text-align: left;
+  display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline;
+  padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--danger-soft);
+  font: 13px/1.5 var(--mono);
+}
+.runtime-error .where { color: var(--danger); font-weight: 700; white-space: nowrap; }
+.runtime-error .what { white-space: pre-wrap; overflow-wrap: anywhere; }
+.runtime-error, .program-output { font-variant-ligatures: none; }
+.run-footer { margin: 10px 2px 0; color: var(--muted); font: 12px var(--sans); }
+
+/* ---- button variants that keep their own look ------------------------- */
+
+/* Output tabs: no lift or shadow; an animated underline and a soft hover. */
+.tabs button {
+  box-shadow: none;
+  border-radius: 8px 8px 0 0;
+  transition: color .18s var(--ease), background-color .18s var(--ease), border-color .25s var(--ease);
+}
+.tabs button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: transparent;
+  border-bottom-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+  box-shadow: none;
+  transform: none;
+}
+.tabs button[aria-selected="true"],
+.tabs button[aria-selected="true"]:hover:not(:disabled) {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+.tabs button:active:not(:disabled) { transform: none; box-shadow: none; background: var(--surface-2); }
+
+/* Error and runtime-error cards keep their red tint and lift slightly. */
+.error-list button:hover:not(:disabled),
+.runtime-error:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+  box-shadow: var(--btn-shadow-hover);
+  transform: translateY(-1px);
+}
+.error-list button, .runtime-error { box-shadow: var(--btn-shadow); }

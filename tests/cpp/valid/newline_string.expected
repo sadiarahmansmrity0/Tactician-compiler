@@ -1,0 +1,4 @@
+t1 = 1 / 2.0
+half = t1
+print half
+print half

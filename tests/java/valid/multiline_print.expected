@@ -1,0 +1,5 @@
+t1 = 4 - 1
+t2 = 3 * t1
+t3 = 2 + t2
+total = t3
+print total
