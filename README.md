@@ -2,6 +2,7 @@
 
 A custom mini-programming language compiler front-end with Three Address Code
 (TAC) generation and a shared program interpreter, built using Flex, Bison, and C.
+Three front ends · one core · same TAC.
 
 - **Course:** Compiler Construction Lab (CSE)
 - **Institution:** Metropolitan University, Bangladesh
