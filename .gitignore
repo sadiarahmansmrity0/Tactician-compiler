@@ -1,8 +1,3 @@
-# UI project rules
-*.class
-.idea/
-*.iml
-
 # Generated Flex & Bison C files
 src/lexer/lex.yy.c
 src/parser/parser.tab.c
@@ -11,13 +6,26 @@ src/parser/parser.output
 
 # Compiled executables and object files
 tactician
+*.exe
 *.o
 *.out
 build/
 
-# OS & editor junk files
+# Python
+__pycache__/
+*.pyc
+
+# Java compiled classes and IntelliJ project files
+*.class
+.idea/
+*.iml
+
+# OS & IDE junk files
 .DS_Store
 Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Local Claude Code app settings
+.claude/
